@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="fusion Admin Dashboard - Employee & Client Management System">
+<meta name="keywords" content="admin, dashboard, employee, client, management">
+<meta name="author" content="Raghuram">
+<title>fusion Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root {
+    --primary: #6C63FF;
+    --primary-dark: #5A52E0;
+    --primary-light: #EEF0FF;
+    --accent: #FF6584;
+    --success: #22C55E;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --info: #3B82F6;
+    --bg: #F4F6FB;
+    --sidebar-bg: #1A1D2E;
+    --sidebar-text: #A0A7C4;
+    --sidebar-active: #6C63FF;
+    --card: #FFFFFF;
+    --text-primary: #1A1D2E;
+    --text-secondary: #6B7280;
+    --border: #E5E7EB;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+    --sidebar-width: 260px;
+    --header-h: 64px;
+    --radius: 12px;
+    --transition: 0.25s ease;
+  }
+  [data-theme="dark"] {
+    --bg: #0F1117;
+    --card: #1A1D2E;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --border: #2D3147;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+    --primary-light: #2D2A5E;
+    --sidebar-bg: #0D0F1A;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text-primary); display: flex; min-height: 100vh; transition: background var(--transition), color var(--transition); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-width); background: var(--sidebar-bg); color: var(--sidebar-text);
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh;
+    z-index: 1000; transition: transform var(--transition), width var(--transition);
+    overflow: hidden;
+  }
+  .sidebar.collapsed { width: 72px; }
+  .sidebar.mobile-open { transform: translateX(0) !important; }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 12px; padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06); min-height: var(--header-h);
+  }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--primary); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; color: #fff;
+  }
+  .logo-text { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: #fff; white-space: nowrap; }
+  .sidebar.collapsed .logo-text, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-section-title { display: none; }
+  .nav-section-title { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; padding: 16px 20px 6px; opacity: 0.5; white-space: nowrap; }
+  .nav-list { list-style: none; flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 10px; }
+  .nav-list::-webkit-scrollbar { width: 3px; }
+  .nav-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  .nav-item a {
+    display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+    color: var(--sidebar-text); text-decoration: none; border-radius: 8px; margin: 2px 8px;
+    transition: all var(--transition); white-space: nowrap; font-size: 14px; font-weight: 500;
+    position: relative;
+  }
+  .nav-item a:hover { background: rgba(108,99,255,0.12); color: #fff; }
+  .nav-item a.active { background: var(--primary); color: #fff; }
+  .nav-item a .nav-icon { width: 20px; text-align: center; font-size: 16px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto; background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px;
+  }
+  .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; cursor: pointer; border-radius: 8px; padding: 8px; transition: background var(--transition); }
+  .sidebar-user:hover { background: rgba(255,255,255,0.05); }
+  .sidebar-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 14px; flex-shrink: 0; }
+  .sidebar-user-info { overflow: hidden; }
+  .sidebar-user-name { color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-user-role { color: var(--sidebar-text); font-size: 11px; white-space: nowrap; }
+
+  /* MAIN */
+  .main-wrap { margin-left: var(--sidebar-width); flex: 1; display: flex; flex-direction: column; transition: margin var(--transition); min-width: 0; }
+  .main-wrap.collapsed { margin-left: 72px; }
+
+  /* HEADER */
+  .header {
+    height: var(--header-h); background: var(--card); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px; position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .header-toggle { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px; padding: 6px; border-radius: 8px; transition: background var(--transition); }
+  .header-toggle:hover { background: var(--bg); }
+  .header-search { flex: 1; max-width: 360px; position: relative; }
+  .header-search input {
+    width: 100%; height: 38px; padding: 0 16px 0 40px; border: 1.5px solid var(--border);
+    border-radius: 20px; font-size: 13px; background: var(--bg); color: var(--text-primary);
+    outline: none; transition: border var(--transition);
+    font-family: inherit;
+  }
+  .header-search input:focus { border-color: var(--primary); }
+  .header-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 14px; }
+  .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text-secondary); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    position: relative; transition: all var(--transition);
+  }
+  .icon-btn:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+  .badge-dot {
+    width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
+    position: absolute; top: 7px; right: 7px; border: 1.5px solid var(--card);
+  }
+  /* User Dropdown */
+  .user-dropdown-wrap { position: relative; }
+  .user-avatar-btn { display: flex; align-items: center; gap: 8px; cursor: pointer; background: var(--bg); border: 1px solid var(--border); border-radius: 24px; padding: 4px 12px 4px 4px; transition: all var(--transition); }
+  .user-avatar-btn:hover { border-color: var(--primary); }
+  .user-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 12px; }
+  .user-avatar-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .user-avatar-btn i { font-size: 12px; color: var(--text-secondary); }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; background: var(--card);
+    border: 1px solid var(--border); border-radius: var(--radius); min-width: 200px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12); z-index: 200; overflow: hidden;
+    display: none; animation: dropIn 0.15s ease;
+  }
+  .dropdown-menu.open { display: block; }
+  @keyframes dropIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .dropdown-header { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .dropdown-header p { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .dropdown-header span { font-size: 11px; color: var(--text-secondary); }
+  .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 13px; color: var(--text-primary); cursor: pointer; transition: background var(--transition); }
+  .dropdown-item:hover { background: var(--bg); }
+  .dropdown-item i { width: 16px; color: var(--text-secondary); font-size: 14px; }
+  .dropdown-item.danger { color: var(--danger); }
+  .dropdown-item.danger i { color: var(--danger); }
+  .dropdown-divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 24px; overflow-x: hidden; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .page-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+  .page-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px;
+    border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all var(--transition); font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-primary); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-danger { background: var(--danger); color: #fff; }
+
+  /* STAT CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); border: 1px solid var(--border); position: relative; overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  .stat-card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .stat-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-secondary); }
+  .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .stat-icon.purple { background: #EEF0FF; color: var(--primary); }
+  .stat-icon.green { background: #DCFCE7; color: var(--success); }
+  .stat-icon.orange { background: #FEF3C7; color: var(--warning); }
+  .stat-icon.blue { background: #DBEAFE; color: var(--info); }
+  .stat-icon.red { background: #FEE2E2; color: var(--danger); }
+  [data-theme="dark"] .stat-icon.purple { background: #2D2A5E; }
+  [data-theme="dark"] .stat-icon.green { background: #14532D; }
+  [data-theme="dark"] .stat-icon.orange { background: #451A03; }
+  [data-theme="dark"] .stat-icon.blue { background: #1E3A5F; }
+  [data-theme="dark"] .stat-icon.red { background: #450A0A; }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+  .stat-change { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .stat-change.up { color: var(--success); }
+  .stat-change.down { color: var(--danger); }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); border: 1px solid var(--border);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 12px; border-bottom: 1px solid var(--border); }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .card-body { padding: 20px; }
+
+  /* CHART */
+  .chart-wrap { position: relative; height: 220px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 10px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary); background: var(--bg); text-align: left; border-bottom: 1px solid var(--border); }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background var(--transition); }
+  tbody tr:hover { background: var(--bg); }
+  tbody td { padding: 12px 14px; font-size: 13px; color: var(--text-primary); }
+  .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-success { background: #DCFCE7; color: #16A34A; }
+  .badge-warning { background: #FEF3C7; color: #D97706; }
+  .badge-danger { background: #FEE2E2; color: #DC2626; }
+  .badge-info { background: #DBEAFE; color: #2563EB; }
+  .badge-gray { background: var(--bg); color: var(--text-secondary); }
+  [data-theme="dark"] .badge-success { background: #14532D; color: #4ADE80; }
+  [data-theme="dark"] .badge-warning { background: #451A03; color: #FCD34D; }
+  [data-theme="dark"] .badge-danger { background: #450A0A; color: #F87171; }
+  [data-theme="dark"] .badge-info { background: #1E3A5F; color: #60A5FA; }
+
+  /* AVATAR */
+  .avatar-sm { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: #fff; flex-shrink: 0; }
+  .av1 { background: #6C63FF; } .av2 { background: #FF6584; } .av3 { background: #22C55E; } .av4 { background: #F59E0B; } .av5 { background: #3B82F6; } .av6 { background: #EC4899; } .av7 { background: #8B5CF6; } .av8 { background: #14B8A6; }
+  .flex-center { display: flex; align-items: center; gap: 10px; }
+
+  /* PROGRESS */
+  .progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+  .prog-purple { background: var(--primary); }
+  .prog-green { background: var(--success); }
+  .prog-orange { background: var(--warning); }
+  .prog-blue { background: var(--info); }
+  .prog-red { background: var(--danger); }
+
+  /* NOTIFICATIONS PANEL */
+  .notif-list { list-style: none; }
+  .notif-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .notif-text { font-size: 13px; line-height: 1.5; color: var(--text-primary); }
+  .notif-time { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ACTIVITY TIMELINE */
+  .timeline { position: relative; padding-left: 20px; }
+  .timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 1.5px; background: var(--border); }
+  .timeline-item { position: relative; padding: 0 0 20px 20px; }
+  .timeline-dot { position: absolute; left: -14px; top: 4px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--card); }
+  .timeline-content { font-size: 13px; }
+  .timeline-title { font-weight: 600; margin-bottom: 2px; }
+  .timeline-desc { color: var(--text-secondary); }
+  .timeline-time { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+
+  /* SEARCH + FILTER BAR */
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .filter-bar input, .filter-bar select {
+    height: 38px; padding: 0 14px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; background: var(--card); color: var(--text-primary); outline: none;
+    font-family: inherit; transition: border var(--transition);
+  }
+  .filter-bar input:focus, .filter-bar select:focus { border-color: var(--primary); }
+  .filter-bar input { min-width: 200px; flex: 1; }
+
+  /* PAGINATION */
+  .pagination { display: flex; gap: 4px; margin-top: 16px; align-items: center; flex-wrap: wrap; }
+  .page-btn {
+    min-width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text-primary); cursor: pointer; font-size: 13px;
+    font-family: inherit; transition: all var(--transition); display: flex; align-items: center; justify-content: center;
+  }
+  .page-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .page-info { font-size: 12px; color: var(--text-secondary); margin-left: 8px; }
+
+  /* PROJECT CARDS */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .project-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); transition: transform var(--transition); }
+  .project-card:hover { transform: translateY(-2px); }
+  .project-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .project-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .project-client { font-size: 12px; color: var(--text-secondary); }
+  .project-meta { display: flex; gap: 16px; margin: 14px 0 10px; }
+  .project-meta-item { font-size: 12px; }
+  .project-meta-label { color: var(--text-secondary); margin-bottom: 2px; }
+  .project-meta-value { font-weight: 600; }
+  .project-team { display: flex; }
+  .project-team .avatar-sm { width: 28px; height: 28px; font-size: 11px; border: 2px solid var(--card); margin-left: -8px; }
+  .project-team .avatar-sm:first-child { margin-left: 0; }
+
+  /* SETTINGS */
+  .settings-grid { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+  .settings-nav { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; height: fit-content; }
+  .settings-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all var(--transition); color: var(--text-secondary); }
+  .settings-nav-item:hover { background: var(--bg); color: var(--text-primary); }
+  .settings-nav-item.active { background: var(--primary-light); color: var(--primary); }
+  .settings-content { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; height: 40px; padding: 0 14px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; background: var(--bg); color: var(--text-primary); outline: none; font-family: inherit;
+    transition: border var(--transition);
+  }
+  .form-input:focus { border-color: var(--primary); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 13px; font-weight: 500; }
+  .toggle-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .toggle { position: relative; width: 44px; height: 24px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 12px; cursor: pointer; transition: background var(--transition); }
+  .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform var(--transition); }
+  .toggle input:checked + .toggle-slider { background: var(--primary); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+  .theme-selector { display: flex; gap: 10px; margin-top: 10px; }
+  .theme-option { padding: 10px 16px; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 600; transition: all var(--transition); display: flex; align-items: center; gap: 6px; }
+  .theme-option.active { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  /* CLIENT PAGE */
+  .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .client-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+  .client-card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .client-logo { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #fff; flex-shrink: 0; }
+  .client-name { font-weight: 700; font-size: 15px; }
+  .client-industry { font-size: 12px; color: var(--text-secondary); }
+  .client-stat { font-size: 12px; color: var(--text-secondary); }
+  .client-stat span { font-weight: 600; color: var(--text-primary); }
+
+  /* API PANEL */
+  .api-panel { background: var(--sidebar-bg); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; color: #A0A7C4; font-size: 13px; }
+  .api-panel h4 { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .api-value { color: #6C63FF; font-weight: 600; word-break: break-all; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card); border-radius: 16px; width: 100%; max-width: 500px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); overflow: hidden; animation: modalIn 0.2s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* LOCATION DISPLAY */
+  #location-display { background: var(--primary-light); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+
+  /* REFERRAL COPY */
+  .referral-box { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  .referral-code { font-family: monospace; font-size: 14px; font-weight: 700; flex: 1; color: var(--text-primary); }
+  .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600; transition: background var(--transition); white-space: nowrap; }
+  .copy-btn:hover { background: var(--primary-dark); }
+
+  /* DRAG DROP */
+  .kanban { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+  .kanban::-webkit-scrollbar { height: 4px; } .kanban::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .kanban-col { min-width: 220px; flex-shrink: 0; }
+  .kanban-col-header { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .kanban-col-count { background: var(--border); border-radius: 10px; padding: 2px 8px; font-size: 11px; }
+  .kanban-drop-zone { min-height: 80px; background: var(--bg); border-radius: 8px; border: 1.5px dashed transparent; padding: 4px; transition: border var(--transition); }
+  .kanban-drop-zone.drag-over { border-color: var(--primary); background: var(--primary-light); }
+  .kanban-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; cursor: grab; font-size: 13px; box-shadow: var(--shadow); transition: box-shadow var(--transition); }
+  .kanban-card:hover { box-shadow: 0 4px 16px rgba(108,99,255,0.15); }
+  .kanban-card.dragging { opacity: 0.4; }
+  .kanban-card-title { font-weight: 600; margin-bottom: 6px; }
+  .kanban-card-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; margin-bottom: 8px; }
+
+  /* MEETING SCHEDULE */
+  .meeting-item { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .meeting-time { flex-shrink: 0; width: 52px; text-align: center; background: var(--primary-light); color: var(--primary); border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 700; }
+  .meeting-title { font-weight: 600; font-size: 13px; }
+  .meeting-client { font-size: 12px; color: var(--text-secondary); }
+
+  /* NOTIFICATION TOAST */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--sidebar-bg); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 9999; display: none; animation: toastIn 0.2s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.2); max-width: 320px; display: none; align-items: center; gap: 10px; }
+  @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  #toast i { color: var(--success); }
+
+  /* RESPONSIVE */
+  .overlay-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); width: var(--sidebar-width) !important; }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .main-wrap, .main-wrap.collapsed { margin-left: 0; }
+    .overlay-bg.active { display: block; }
+  }
+  @media (max-width: 640px) {
+    .content { padding: 14px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-value { font-size: 22px; }
+    .page-header { flex-direction: column; }
+    .filter-bar { flex-direction: column; }
+    .filter-bar input, .filter-bar select { min-width: unset; width: 100%; }
+    .form-row { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .settings-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
+    .kanban { flex-direction: column; }
+    .kanban-col { min-width: unset; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .user-avatar-name { display: none; }
+  }
+  @media (max-width: 400px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .header { padding: 0 14px; gap: 10px; }
+  }
+
+  .fullscreen-btn { transition: all var(--transition); }
+
+  /* MAP PAGE */
+  .map-container { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); }
+  #hydMap { height: 420px; width: 100%; z-index: 1; }
+  .map-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 12px; margin-bottom: 16px; }
+  .map-info-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .map-info-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .map-info-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .map-info-value { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .landmark-list { list-style: none; }
+  .landmark-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .landmark-item:last-child { border-bottom: none; }
+  .landmark-num { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .landmark-name { font-weight: 700; font-size: 13px; }
+  .landmark-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .landmark-time { font-size: 11px; color: var(--primary); font-weight: 600; margin-top: 3px; }
+  .weather-strip { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, #6C63FF 0%, #5A52E0 100%); border-radius: var(--radius); padding: 16px 20px; color: #fff; margin-bottom: 16px; flex-wrap: wrap; }
+  .weather-strip i { font-size: 32px; opacity: 0.9; }
+  .weather-temp { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; }
+  .weather-detail { font-size: 13px; opacity: 0.85; }
+  .weather-city { font-size: 16px; font-weight: 700; }
+  .leaflet-popup-content-wrapper { border-radius: 10px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
+  .map-popup-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; color: #1A1D2E; }
+  .map-popup-desc { font-size: 12px; color: #6B7280; }
+  .map-popup-rating { color: #F59E0B; font-size: 12px; font-weight: 600; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="overlay-bg" id="overlayBg" onclick="closeMobileSidebar()"></div>
+
+<!-- SIDEBAR -->
+ <nav class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+    <span class="logo-text">Fusion5</span>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-section-title">Main</li>
+    <li class="nav-item"><a href="#" class="active" onclick="navigate('dashboard',this)" aria-label="Dashboard"><span class="nav-icon"><i class="fas fa-th-large"></i></span><span class="nav-label">Dashboard</span></a></li>
+    <li class="nav-item"><a href="#" onclick="navigate('employees',this)" aria-label="Employees"><span class="nav-icon"><i class="fas fa-users"></i></span><span class="nav-label">Employees</span><span class="nav-badge">24</span></a></li>
+    <li class="nav-item"><a href="#" onclick="navigate('clients',this)" aria-label="Clients"><span class="nav-icon"><i class="fas fa-building"></i></span><span class="nav-label">Clients</span></a></li>
+    <li class="nav-item"><a href="#" onclick="navigate('projects',this)" aria-label="Projects"><span class="nav-icon"><i class="fas fa-briefcase"></i></span><span class="nav-label">Projects</span><span class="nav-badge">7</span></a></li>
+    <li class="nav-section-title">Workspace</li>
+    <li class="nav-item"><a href="#" onclick="navigate('kanban',this)" aria-label="Kanban Board"><span class="nav-icon"><i class="fas fa-columns"></i></span><span class="nav-label">Kanban Board</span></a></li>
+    <li class="nav-item"><a href="#" onclick="navigate('meetings',this)" aria-label="Meetings"><span class="nav-icon"><i class="fas fa-calendar-alt"></i></span><span class="nav-label">Meetings</span></a></li>
+    <li class="nav-item"><a href="#" onclick="navigate('notifications',this)" aria-label="Notifications"><span class="nav-icon"><i class="fas fa-bell"></i></span><span class="nav-label">Notifications</span><span class="nav-badge">5</span></a></li>
+    <li class="nav-section-title">System</li>
+    <li class="nav-item"><a href="#" onclick="navigate('location',this)" aria-label="Location"><span class="nav-icon"><i class="fas fa-map-marker-alt"></i></span><span class="nav-label">Location</span></a></li>
+    <li class="nav-item"><a href="#" onclick="navigate('settings',this)" aria-label="Settings"><span class="nav-icon"><i class="fas fa-cog"></i></span><span class="nav-label">Settings</span></a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">RR</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">RAGHURAM</div>
+        <div class="sidebar-user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN WRAP -->
+<div class="main-wrap" id="mainWrap">
+
+  <!-- HEADER -->
+  <header class="header" role="banner">
+    <button class="header-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="header-search" role="search">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <input type="text" id="globalSearch" placeholder="Search employees, projects..." aria-label="Global search" oninput="globalSearchFn(this.value)">
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn fullscreen-btn" onclick="toggleFullscreen()" aria-label="Toggle fullscreen" title="Fullscreen">
+        <i class="fas fa-expand" id="fsIcon"></i>
+      </button>
+      <button class="icon-btn" onclick="requestNotificationPermission()" aria-label="Enable notifications" title="Enable notifications">
+        <i class="fas fa-bell"></i>
+        <span class="badge-dot"></span>
+      </button>
+      <!-- USER DROPDOWN -->
+      <div class="user-dropdown-wrap">
+        <button class="user-avatar-btn" onclick="toggleDropdown('userMenu')" aria-label="User menu" aria-haspopup="true">
+          <div class="user-avatar">RR</div>
+          <span class="user-avatar-name">RAGHURAM</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="dropdown-menu" id="userMenu" role="menu">
+          <div class="dropdown-header">
+            <p>RAGHURAM</p>
+            <span>raghuram@fusion.io</span>
+          </div>
+          <div class="dropdown-item" onclick="navigate('settings',null);closeDropdown('userMenu')" role="menuitem"><i class="fas fa-user-circle"></i> My Profile</div>
+          <div class="dropdown-item" onclick="navigate('settings',null);closeDropdown('userMenu')" role="menuitem"><i class="fas fa-cog"></i> Settings</div>
+          <div class="dropdown-item" role="menuitem"><i class="fas fa-shield-alt"></i> Security</div>
+          <hr class="dropdown-divider">
+          <div class="dropdown-item danger" onclick="showToast('Logged out successfully','fas fa-sign-out-alt');closeDropdown('userMenu')" role="menuitem"><i class="fas fa-sign-out-alt"></i> Log Out</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="content" role="main">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard Overview</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div id="location-display"><i class="fas fa-map-marker-alt"></i> <span id="locationText">Detecting location...</span></div>
+          <button class="btn btn-primary" onclick="openModal('addEmpModal')"><i class="fas fa-plus"></i> Add Employee</button>
+        </div>
+      </div>
+
+      <!-- API PANEL -->
+      <div class="api-panel" style="margin-bottom:20px;">
+        <h4><i class="fas fa-code"></i>  Active</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <div><div style="margin-bottom:4px;opacity:0.7;">📍 location</div><div class="api-value" id="apiGeo">Detecting...</div></div>
+          <div><div style="margin-bottom:4px;opacity:0.7;">💾 LocalStorage Theme</div><div class="api-value" id="apiLS">Loading...</div></div>
+          <div><div style="margin-bottom:4px;opacity:0.7;">🔐 Session Tab</div><div class="api-value" id="apiSS">Active</div></div>
+          <div><div style="margin-bottom:4px;opacity:0.7;">🔔 Notifications</div><div class="api-value" id="apiNotif">Not requested</div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="margin-bottom:6px;opacity:0.7;"> Referral Code (Clipboard API)</div>
+          <div class="referral-box">
+            <span class="referral-code" id="refCode">FUSION-RR-2024-XQ7</span>
+            <button class="copy-btn" onclick="copyReferral()"><i class="fas fa-copy"></i> Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Total Employees</div>
+            <div class="stat-icon purple"><i class="fas fa-users"></i></div>
+          </div>
+          <div class="stat-value">124</div>
+          <div class="stat-change up"><i class="fas fa-arrow-up"></i> 8.2% from last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Revenue</div>
+            <div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+          </div>
+          <div class="stat-value">₹48.2L</div>
+          <div class="stat-change up"><i class="fas fa-arrow-up"></i> 14.5% from last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Active Projects</div>
+            <div class="stat-icon orange"><i class="fas fa-briefcase"></i></div>
+          </div>
+          <div class="stat-value">32</div>
+          <div class="stat-change down"><i class="fas fa-arrow-down"></i> 2 delayed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Active Clients</div>
+            <div class="stat-icon blue"><i class="fas fa-building"></i></div>
+          </div>
+          <div class="stat-value">57</div>
+          <div class="stat-change up"><i class="fas fa-arrow-up"></i> 3 new this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Tasks Done</div>
+            <div class="stat-icon red"><i class="fas fa-check-circle"></i></div>
+          </div>
+          <div class="stat-value">89%</div>
+          <div class="stat-change up"><i class="fas fa-arrow-up"></i> On track</div>
+        </div>
+      </div>
+
+      <!-- CHARTS + ACTIVITY -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Revenue Overview</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="updateChart('monthly')">Monthly</button>
+              <button class="btn btn-outline btn-sm" onclick="updateChart('quarterly')">Quarterly</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap"><canvas id="revenueChart" aria-label="Revenue chart"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Project Status</div></div>
+          <div class="card-body">
+            <div class="chart-wrap"><canvas id="projectChart" aria-label="Project status chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- NOTIFICATIONS PANEL -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Notifications</div>
+            <button class="btn btn-outline btn-sm" onclick="sendTestNotification()"><i class="fas fa-bell"></i> Test</button>
+          </div>
+          <div class="card-body" style="padding-top:0;">
+            <ul class="notif-list" aria-label="Notifications list">
+              <li class="notif-item"><div class="notif-dot" style="background:var(--danger)"></div><div><div class="notif-text">Project <strong>Apollo UI</strong> deadline is tomorrow</div><div class="notif-time">2 hours ago</div></div></li>
+              <li class="notif-item"><div class="notif-dot" style="background:var(--success)"></div><div><div class="notif-text">New client <strong>TechNova Pvt Ltd</strong> onboarded</div><div class="notif-time">4 hours ago</div></div></li>
+              <li class="notif-item"><div class="notif-dot" style="background:var(--warning)"></div><div><div class="notif-text">Employee review pending for <strong>Riya Shah</strong></div><div class="notif-time">Yesterday</div></div></li>
+              <li class="notif-item"><div class="notif-dot" style="background:var(--info)"></div><div><div class="notif-text">New message from <strong>Rajesh (Dev)</strong></div><div class="notif-time">Yesterday</div></div></li>
+              <li class="notif-item"><div class="notif-dot" style="background:var(--primary)"></div><div><div class="notif-text">Monthly report ready for download</div><div class="notif-time">2 days ago</div></div></li>
+            </ul>
+          </div>
+        </div>
+        <!-- ACTIVITY TIMELINE -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Activity Timeline</div></div>
+          <div class="card-body">
+            <div class="timeline" role="list" aria-label="Activity timeline">
+              <div class="timeline-item" role="listitem">
+                <div class="timeline-dot" style="background:var(--primary)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">New project assigned</div>
+                  <div class="timeline-desc">Project Orion assigned to Priya and team</div>
+                  <div class="timeline-time">Today, 9:00 AM</div>
+                </div>
+              </div>
+              <div class="timeline-item" role="listitem">
+                <div class="timeline-dot" style="background:var(--success)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Invoice paid</div>
+                  <div class="timeline-desc">₹3,20,000 received from DataSynth</div>
+                  <div class="timeline-time">Today, 8:30 AM</div>
+                </div>
+              </div>
+              <div class="timeline-item" role="listitem">
+                <div class="timeline-dot" style="background:var(--warning)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Sprint review</div>
+                  <div class="timeline-desc">Q3 sprint review completed — 92% velocity</div>
+                  <div class="timeline-time">Yesterday, 5:00 PM</div>
+                </div>
+              </div>
+              <div class="timeline-item" role="listitem">
+                <div class="timeline-dot" style="background:var(--danger)"></div>
+                <div class="timeline-content">
+                  <div class="timeline-title">Employee on leave</div>
+                  <div class="timeline-desc">Arvind Kumar — medical leave 3 days</div>
+                  <div class="timeline-time">Yesterday, 10:00 AM</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEE SUMMARY TABLE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Employees</div>
+          <button class="btn btn-outline btn-sm" onclick="navigate('employees',null)">View All</button>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Recent employees table">
+          <table>
+            <thead><tr><th>Employee</th><th>Role</th><th>Department</th><th>Status</th><th>Projects</th></tr></thead>
+            <tbody id="dashEmpTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EMPLOYEES PAGE ===== -->
+    <div class="page" id="page-employees">
+      <div class="page-header">
+        <div><div class="page-title">Employee Management</div><div class="page-subtitle">Manage your team members</div></div>
+        <button class="btn btn-primary" onclick="openModal('addEmpModal')"><i class="fas fa-plus"></i> Add Employee</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="empSearch" placeholder="Search employees..." aria-label="Search employees" oninput="filterEmployees()">
+        <select id="roleFilter" aria-label="Filter by role" onchange="filterEmployees()">
+          <option value="">All Roles</option>
+          <option value="Developer">Developer</option>
+          <option value="Designer">Designer</option>
+          <option value="Manager">Manager</option>
+          <option value="QA Engineer">QA Engineer</option>
+          <option value="DevOps">DevOps</option>
+        </select>
+        <select id="deptFilter" aria-label="Filter by department" onchange="filterEmployees()">
+          <option value="">All Departments</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Design">Design</option>
+          <option value="Operations">Operations</option>
+          <option value="Management">Management</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="clearFilters()"><i class="fas fa-times"></i> Clear</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Employee management table">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="sortTable('name')" style="cursor:pointer">Employee <i class="fas fa-sort" aria-hidden="true"></i></th>
+                <th onclick="sortTable('role')" style="cursor:pointer">Role <i class="fas fa-sort" aria-hidden="true"></i></th>
+                <th>Department</th>
+                <th onclick="sortTable('status')" style="cursor:pointer">Status <i class="fas fa-sort" aria-hidden="true"></i></th>
+                <th>Employee ID</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:16px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div class="pagination" id="empPagination" role="navigation" aria-label="Pagination"></div>
+          <span class="page-info" id="empPageInfo"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CLIENTS PAGE ===== -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div><div class="page-title">Client Management</div><div class="page-subtitle">Manage your client relationships</div></div>
+        <button class="btn btn-primary" onclick="showToast('Client form coming soon!','fas fa-plus')"><i class="fas fa-plus"></i> Add Client</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="clientSearch" placeholder="Search clients..." aria-label="Search clients" oninput="filterClients()">
+        <select id="clientStatusFilter" aria-label="Filter by status" onchange="filterClients()">
+          <option value="">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Prospect">Prospect</option>
+        </select>
+      </div>
+      <div class="client-grid" id="clientGrid"></div>
+      <!-- Meeting Schedule -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header"><div class="card-title"><i class="fas fa-calendar" style="color:var(--primary);margin-right:8px;"></i>Upcoming Client Meetings</div></div>
+        <div class="card-body">
+          <div class="meeting-item"><div class="meeting-time">10:00<br>AM</div><div><div class="meeting-title">Q3 Review — TechNova</div><div class="meeting-client">Rajiv Sharma · Google Meet</div></div><span class="badge badge-info" style="margin-left:auto">Today</span></div>
+          <div class="meeting-item"><div class="meeting-time">2:30<br>PM</div><div><div class="meeting-title">Product Demo — DataSynth</div><div class="meeting-client">Priya Mehta · Zoom</div></div><span class="badge badge-success" style="margin-left:auto">Tomorrow</span></div>
+          <div class="meeting-item"><div class="meeting-time">11:00<br>AM</div><div><div class="meeting-title">Kickoff — CloudBridge</div><div class="meeting-client">Ankit Verma · Office</div></div><span class="badge badge-warning" style="margin-left:auto">Thu</span></div>
+          <div class="meeting-item"><div class="meeting-time">3:00<br>PM</div><div><div class="meeting-title">Sprint Planning — Orion Corp</div><div class="meeting-client">Sana Khan · Teams</div></div><span class="badge badge-gray" style="margin-left:auto">Fri</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROJECTS PAGE ===== -->
+    <div class="page" id="page-projects">
+      <div class="page-header">
+        <div><div class="page-title">Project Tracking</div><div class="page-subtitle">Monitor all active projects</div></div>
+        <button class="btn btn-primary" onclick="showToast('Project form coming soon!','fas fa-plus')"><i class="fas fa-plus"></i> New Project</button>
+      </div>
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-label">On Track</div><div class="stat-icon green"><i class="fas fa-check-circle"></i></div></div><div class="stat-value">18</div></div>
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-label">At Risk</div><div class="stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div></div><div class="stat-value">8</div></div>
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-label">Delayed</div><div class="stat-icon red"><i class="fas fa-clock"></i></div></div><div class="stat-value">6</div></div>
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-label">Completed</div><div class="stat-icon purple"><i class="fas fa-trophy"></i></div></div><div class="stat-value">47</div></div>
+      </div>
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+
+    <!-- ===== KANBAN PAGE ===== -->
+    <div class="page" id="page-kanban">
+      <div class="page-header">
+        <div><div class="page-title">Kanban Board</div><div class="page-subtitle">Drag & Drop task management</div></div>
+        <button class="btn btn-primary" onclick="showToast('Task added!','fas fa-plus')"><i class="fas fa-plus"></i> Add Task</button>
+      </div>
+      <div class="kanban" id="kanbanBoard" role="region" aria-label="Kanban board"></div>
+    </div>
+
+    <!-- ===== MEETINGS PAGE ===== -->
+    <div class="page" id="page-meetings">
+      <div class="page-header">
+        <div><div class="page-title">Meeting Schedule</div><div class="page-subtitle">Your upcoming meetings and calls</div></div>
+        <button class="btn btn-primary" onclick="showToast('Meeting added!','fas fa-plus')"><i class="fas fa-plus"></i> Schedule Meeting</button>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">This Week</div></div>
+          <div class="card-body">
+            <div class="meeting-item"><div class="meeting-time">10:00<br>AM</div><div><div class="meeting-title">Q3 Review — TechNova</div><div class="meeting-client">Mon · Google Meet · 1hr</div></div><span class="badge badge-info" style="margin-left:auto">Upcoming</span></div>
+            <div class="meeting-item"><div class="meeting-time">2:30<br>PM</div><div><div class="meeting-title">Product Demo — DataSynth</div><div class="meeting-client">Tue · Zoom · 45min</div></div><span class="badge badge-success" style="margin-left:auto">Confirmed</span></div>
+            <div class="meeting-item"><div class="meeting-time">11:00<br>AM</div><div><div class="meeting-title">Kickoff — CloudBridge</div><div class="meeting-client">Thu · Office · 2hr</div></div><span class="badge badge-warning" style="margin-left:auto">Tentative</span></div>
+            <div class="meeting-item"><div class="meeting-time">4:00<br>PM</div><div><div class="meeting-title">Team Standup</div><div class="meeting-client">Daily · Slack · 15min</div></div><span class="badge badge-gray" style="margin-left:auto">Recurring</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Department Chart</div></div>
+          <div class="card-body">
+            <div class="chart-wrap"><canvas id="meetingChart" aria-label="Meeting distribution chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NOTIFICATIONS PAGE ===== -->
+    <div class="page" id="page-notifications">
+      <div class="page-header">
+        <div><div class="page-title">Notifications</div><div class="page-subtitle">All system alerts and messages</div></div>
+        <button class="btn btn-outline btn-sm" onclick="showToast('All notifications marked read!','fas fa-check')"><i class="fas fa-check"></i> Mark All Read</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <ul class="notif-list" aria-label="All notifications">
+            <li class="notif-item"><div class="notif-dot" style="background:var(--danger)"></div><div><div class="notif-text"><strong>CRITICAL:</strong> Project Apollo UI deadline is <strong>tomorrow</strong>. Action required.</div><div class="notif-time">2 hours ago</div></div></li>
+            <li class="notif-item"><div class="notif-dot" style="background:var(--success)"></div><div><div class="notif-text">New client <strong>TechNova Pvt Ltd</strong> has been successfully onboarded.</div><div class="notif-time">4 hours ago</div></div></li>
+            <li class="notif-item"><div class="notif-dot" style="background:var(--warning)"></div><div><div class="notif-text">Employee performance review pending for <strong>Riya Shah</strong>. Due in 3 days.</div><div class="notif-time">Yesterday</div></div></li>
+            <li class="notif-item"><div class="notif-dot" style="background:var(--info)"></div><div><div class="notif-text">New message in Project Orion from <strong>Rajesh Kumar</strong>.</div><div class="notif-time">Yesterday</div></div></li>
+            <li class="notif-item"><div class="notif-dot" style="background:var(--primary)"></div><div><div class="notif-text">Monthly financial report for October 2024 is ready for download.</div><div class="notif-time">2 days ago</div></div></li>
+            <li class="notif-item"><div class="notif-dot" style="background:var(--success)"></div><div><div class="notif-text">Sprint 14 completed with 94% velocity. Great work by the team!</div><div class="notif-time">3 days ago</div></div></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header"><div class="card-title">Browser Notification Test</div></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Test the Notification API — sends a real browser notification.</p>
+          <button class="btn btn-primary" onclick="sendTestNotification()"><i class="fas fa-bell"></i> Send Test Notification</button>
+          <button class="btn btn-outline" style="margin-left:8px;" onclick="requestNotificationPermission()"><i class="fas fa-shield-alt"></i> Request Permission</button>
+          <div style="margin-top:12px;font-size:13px;color:var(--text-secondary);">Current permission: <strong id="notifStatus">Checking...</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div><div class="page-title">Settings</div><div class="page-subtitle">Manage preferences and account</div></div>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-nav" role="navigation" aria-label="Settings navigation">
+          <div class="settings-nav-item active" onclick="showSettingsTab('profile',this)"><i class="fas fa-user-circle"></i> Profile</div>
+          <div class="settings-nav-item" onclick="showSettingsTab('appearance',this)"><i class="fas fa-palette"></i> Appearance</div>
+          <div class="settings-nav-item" onclick="showSettingsTab('notifications',this)"><i class="fas fa-bell"></i> Notifications</div>
+          <div class="settings-nav-item" onclick="showSettingsTab('security',this)"><i class="fas fa-lock"></i> Security</div>
+        </div>
+        <div>
+          <!-- Profile Tab -->
+          <div id="stab-profile" class="settings-content">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;">Profile Settings</h3>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px;background:var(--bg);border-radius:10px;">
+              <div style="width:64px;height:64px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;color:#fff;">RR</div>
+              <div><div style="font-weight:700;">RAGHURAM</div><div style="font-size:12px;color:var(--text-secondary);">Admin · raghuram@fusion.io</div><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="showToast('Photo upload coming soon!','fas fa-camera')"><i class="fas fa-camera"></i> Change Photo</button></div>
+            </div>
+            <div class="form-row"><div class="form-group"><label class="form-label" for="fname">First Name</label><input class="form-input" id="fname" value="RAGHURAM" aria-label="First name"></div><div class="form-group"><label class="form-label" for="lname">Last Name</label><input class="form-input" id="lname" value="RAGHURAM" aria-label="Last name"></div></div>
+            <div class="form-group"><label class="form-label" for="email">Email</label><input class="form-input" id="email" value="raghuram@fusion.io" type="email" aria-label="Email"></div>
+            <div class="form-group"><label class="form-label" for="phone">Phone</label><input class="form-input" id="phone" value="+91 9876543210" aria-label="Phone"></div>
+            <div class="form-group"><label class="form-label" for="bio">Bio</label><textarea class="form-input" id="bio" rows="3" style="height:auto;padding:10px 14px;" aria-label="Bio">Admin & Team Lead at fusion5. Passionate about building great products.</textarea></div>
+            <button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Save Changes</button>
+          </div>
+          <!-- Appearance Tab -->
+          <div id="stab-appearance" class="settings-content" style="display:none;">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;">Appearance</h3>
+            <div class="toggle-row">
+              <div><div class="toggle-label">Theme</div><div class="toggle-desc">Choose your preferred color mode</div></div>
+            </div>
+            <div class="theme-selector" style="margin-bottom:24px;">
+              <div class="theme-option active" id="themeLight" onclick="setTheme('light')"><i class="fas fa-sun"></i> Light</div>
+              <div class="theme-option" id="themeDark" onclick="setTheme('dark')"><i class="fas fa-moon"></i> Dark</div>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-label">Compact Sidebar</div><div class="toggle-desc">Collapse sidebar icons only</div></div>
+              <label class="toggle" aria-label="Compact sidebar toggle"><input type="checkbox" id="sidebarToggleCheck" onchange="toggleSidebar()"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-label">Animations</div><div class="toggle-desc">Enable UI transitions and animations</div></div>
+              <label class="toggle" aria-label="Animations toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <!-- Notifications Tab -->
+          <div id="stab-notifications" class="settings-content" style="display:none;">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;">Notification Preferences</h3>
+            <div class="toggle-row"><div><div class="toggle-label">Browser Notifications</div><div class="toggle-desc">Show desktop notifications</div></div><label class="toggle" aria-label="Browser notifications"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div><div class="toggle-label">Project Deadlines</div><div class="toggle-desc">Alert me 24h before deadline</div></div><label class="toggle" aria-label="Project deadline notifications"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div><div class="toggle-label">New Messages</div><div class="toggle-desc">Alert on new team messages</div></div><label class="toggle" aria-label="New message notifications"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div><div class="toggle-label">New Client</div><div class="toggle-desc">Alert on new client onboarding</div></div><label class="toggle" aria-label="New client notifications"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          </div>
+          <!-- Security Tab -->
+          <div id="stab-security" class="settings-content" style="display:none;">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;">Security</h3>
+            <div class="form-group"><label class="form-label" for="curPwd">Current Password</label><input class="form-input" id="curPwd" type="password" aria-label="Current password"></div>
+            <div class="form-group"><label class="form-label" for="newPwd">New Password</label><input class="form-input" id="newPwd" type="password" aria-label="New password"></div>
+            <div class="form-group"><label class="form-label" for="confPwd">Confirm Password</label><input class="form-input" id="confPwd" type="password" aria-label="Confirm password"></div>
+            <button class="btn btn-primary" onclick="showToast('Password updated!','fas fa-lock')"><i class="fas fa-lock"></i> Update Password</button>
+            <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;">
+            <div class="toggle-row"><div><div class="toggle-label">Two-Factor Authentication</div><div class="toggle-desc">Extra security for your account</div></div><label class="toggle" aria-label="Two-factor authentication"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LOCATION PAGE ===== -->
+    <div class="page" id="page-location">
+      <div class="page-header">
+        <div>
+          <div class="page-title"><i class="fas fa-map-marker-alt" style="color:var(--primary);margin-right:8px;"></i>Hyderabad, Telangana</div>
+          <div class="page-subtitle">Office location &amp; city landmarks — 17.3850°N, 78.4867°E</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="recenterMap()"><i class="fas fa-crosshairs"></i> Recenter</button>
+          <button class="btn btn-primary" onclick="detectMyLocation()"><i class="fas fa-location-arrow"></i> Detect My Location</button>
+        </div>
+      </div>
+
+      <!-- WEATHER STRIP -->
+      <div class="weather-strip">
+        <i class="fas fa-sun"></i>
+        <div>
+          <div class="weather-city">Hyderabad, Telangana</div>
+          <div class="weather-detail">Mostly Sunny · Humidity 38% · Wind 12 km/h NW</div>
+        </div>
+        <div class="weather-temp" style="margin-left:auto;">37°C</div>
+        <div style="font-size:13px;opacity:0.8;">
+          <div>↑ 38°C High</div>
+          <div>↓ 26°C Low</div>
+        </div>
+      </div>
+
+      <!-- INFO CARDS -->
+      <div class="map-info-grid">
+        <div class="map-info-card">
+          <div class="map-info-icon" style="background:#EEF0FF;color:var(--primary);"><i class="fas fa-city"></i></div>
+          <div><div class="map-info-label">City</div><div class="map-info-value">Hyderabad</div></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon" style="background:#DCFCE7;color:#16A34A;"><i class="fas fa-map"></i></div>
+          <div><div class="map-info-label">State</div><div class="map-info-value">Telangana</div></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon" style="background:#DBEAFE;color:#2563EB;"><i class="fas fa-flag"></i></div>
+          <div><div class="map-info-label">Country</div><div class="map-info-value">India</div></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon" style="background:#FEF3C7;color:#D97706;"><i class="fas fa-clock"></i></div>
+          <div><div class="map-info-label">Timezone</div><div class="map-info-value">IST (UTC+5:30)</div></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon" style="background:#FEE2E2;color:#DC2626;"><i class="fas fa-thermometer-half"></i></div>
+          <div><div class="map-info-label">Temperature</div><div class="map-info-value">37°C / 98°F</div></div>
+        </div>
+        <div class="map-info-card">
+          <div class="map-info-icon" style="background:#EEF0FF;color:var(--primary);"><i class="fas fa-map-pin"></i></div>
+          <div><div class="map-info-label">Coordinates</div><div class="map-info-value" style="font-size:12px;">17.385°N, 78.487°E</div></div>
+        </div>
+      </div>
+
+      <!-- MAP + LANDMARKS GRID -->
+      <div class="grid-2">
+        <!-- LIVE MAP -->
+        <div class="card" style="grid-column: 1 / -1;">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-map" style="color:var(--primary);margin-right:8px;"></i>Interactive Map — Hyderabad</div>
+            <span class="badge badge-success" id="mapStatusBadge">● Live</span>
+          </div>
+          <div class="map-container">
+            <div id="hydMap" role="region" aria-label="Hyderabad map"></div>
+          </div>
+        </div>
+
+        <!-- LANDMARKS -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Key Landmarks</div><span class="badge badge-info">5 Locations</span></div>
+          <div class="card-body" style="padding-top:0;">
+            <ul class="landmark-list">
+              <li class="landmark-item">
+                <div class="landmark-num">1</div>
+                <div><div class="landmark-name">Golconda Fort</div><div class="landmark-desc">800-year-old historic fort · Ibrahim Bagh</div><div class="landmark-time">⭐ 4.4 · Open 9AM–5PM daily</div></div>
+              </li>
+              <li class="landmark-item">
+                <div class="landmark-num">2</div>
+                <div><div class="landmark-name">Charminar</div><div class="landmark-desc">Iconic 16th-century mosque &amp; monument</div><div class="landmark-time">⭐ 4.4 · Open 9:30AM–5:30PM</div></div>
+              </li>
+              <li class="landmark-item">
+                <div class="landmark-num">3</div>
+                <div><div class="landmark-name">Chowmahalla Palace</div><div class="landmark-desc">Nizam's royal seat · Khilwat Rd</div><div class="landmark-time">⭐ 4.4 · Open 10AM–5PM (Closed Fri)</div></div>
+              </li>
+              <li class="landmark-item">
+                <div class="landmark-num">4</div>
+                <div><div class="landmark-name">Salar Jung Museum</div><div class="landmark-desc">World's largest one-man art collection</div><div class="landmark-time">⭐ 4.4 · Open 10AM–6PM (Closed Fri)</div></div>
+              </li>
+              <li class="landmark-item">
+                <div class="landmark-num">5</div>
+                <div><div class="landmark-name">Qutub Shahi Tombs</div><div class="landmark-desc">106-acre Nizam necropolis near Golconda</div><div class="landmark-time">⭐ 4.4 · Open 9:30AM–5:30PM daily</div></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- AREA INFO -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Office Area Info</div></div>
+          <div class="card-body">
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Nearby Tech Hubs</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <span class="badge badge-info">HITEC City</span>
+                <span class="badge badge-info">Gachibowli</span>
+                <span class="badge badge-info">Financial District</span>
+                <span class="badge badge-info">Madhapur</span>
+                <span class="badge badge-success">Jubilee Hills</span>
+              </div>
+            </div>
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Transport</div>
+              <div style="display:grid;gap:8px;">
+                <div class="flex-center" style="font-size:13px;"><i class="fas fa-train" style="color:var(--primary);width:20px;"></i> Hyderabad Metro Rail</div>
+                <div class="flex-center" style="font-size:13px;"><i class="fas fa-plane" style="color:var(--info);width:20px;"></i> RGIA Airport — 26 km</div>
+                <div class="flex-center" style="font-size:13px;"><i class="fas fa-bus" style="color:var(--success);width:20px;"></i> TSRTC City Buses</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Language &amp; Culture</div>
+              <div style="font-size:13px;color:var(--text-primary);line-height:1.7;">Telugu (official) · Urdu · Hindi · English widely spoken. Famous for Biryani, pearls, and IT industry.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE LOCATION DETECTOR -->
+      <div class="card" style="margin-top:0;">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-location-arrow" style="color:var(--primary);margin-right:8px;"></i>Live Geolocation (HTML5 API)</div>
+          <button class="btn btn-primary btn-sm" onclick="detectMyLocation()"><i class="fas fa-crosshairs"></i> Detect Now</button>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;" id="geoDetails">
+            <div class="map-info-card"><div class="map-info-icon" style="background:#EEF0FF;color:var(--primary);"><i class="fas fa-arrows-alt-h"></i></div><div><div class="map-info-label">Latitude</div><div class="map-info-value" id="geoLat">17.3850°N</div></div></div>
+            <div class="map-info-card"><div class="map-info-icon" style="background:#DCFCE7;color:#16A34A;"><i class="fas fa-arrows-alt-v"></i></div><div><div class="map-info-label">Longitude</div><div class="map-info-value" id="geoLon">78.4867°E</div></div></div>
+            <div class="map-info-card"><div class="map-info-icon" style="background:#DBEAFE;color:#2563EB;"><i class="fas fa-bullseye"></i></div><div><div class="map-info-label">Accuracy</div><div class="map-info-value" id="geoAcc">Default</div></div></div>
+            <div class="map-info-card"><div class="map-info-icon" style="background:#FEF3C7;color:#D97706;"><i class="fas fa-clock"></i></div><div><div class="map-info-label">Detected At</div><div class="map-info-value" id="geoTime">—</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal-overlay" id="addEmpModal" role="dialog" aria-modal="true" aria-labelledby="addEmpTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="addEmpTitle">Add New Employee</div>
+      <button class="icon-btn" onclick="closeModal('addEmpModal')" aria-label="Close modal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" for="newEmpName">Full Name</label><input class="form-input" id="newEmpName" placeholder="Enter name" aria-label="Employee name"></div>
+        <div class="form-group"><label class="form-label" for="newEmpRole">Role</label>
+          <select class="form-input" id="newEmpRole" aria-label="Employee role">
+            <option>Developer</option><option>Designer</option><option>Manager</option><option>QA Engineer</option><option>DevOps</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label" for="newEmpDept">Department</label>
+          <select class="form-input" id="newEmpDept" aria-label="Department">
+            <option>Engineering</option><option>Design</option><option>Operations</option><option>Management</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label" for="newEmpEmail">Email</label><input class="form-input" id="newEmpEmail" placeholder="email@fusion.io" type="email" aria-label="Employee email"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addEmpModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEmployee()"><i class="fas fa-plus"></i> Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" role="alert" aria-live="polite"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const employees = [
+  { id:'EMP001', name:'Priya Sharma', role:'Developer', dept:'Engineering', status:'Active', projects:4, av:'av1' },
+  { id:'EMP002', name:'Rahul Verma', role:'Designer', dept:'Design', status:'Active', projects:2, av:'av2' },
+  { id:'EMP003', name:'Anjali Mehta', role:'Manager', dept:'Management', status:'Active', projects:7, av:'av3' },
+  { id:'EMP004', name:'Kiran Patel', role:'QA Engineer', dept:'Engineering', status:'On Leave', projects:3, av:'av4' },
+  { id:'EMP005', name:'Suresh Nair', role:'DevOps', dept:'Operations', status:'Active', projects:5, av:'av5' },
+  { id:'EMP006', name:'Riya Shah', role:'Developer', dept:'Engineering', status:'Active', projects:3, av:'av6' },
+  { id:'EMP007', name:'Arjun Singh', role:'Designer', dept:'Design', status:'Inactive', projects:1, av:'av7' },
+  { id:'EMP008', name:'Deepa Krishnan', role:'Manager', dept:'Management', status:'Active', projects:6, av:'av8' },
+  { id:'EMP009', name:'Vikram Joshi', role:'Developer', dept:'Engineering', status:'Active', projects:2, av:'av1' },
+  { id:'EMP010', name:'Sana Khan', role:'QA Engineer', dept:'Engineering', status:'Active', projects:4, av:'av2' },
+  { id:'EMP011', name:'Rajesh Kumar', role:'DevOps', dept:'Operations', status:'Active', projects:3, av:'av3' },
+  { id:'EMP012', name:'Neha Gupta', role:'Developer', dept:'Engineering', status:'On Leave', projects:2, av:'av4' },
+];
+
+const clients = [
+  { name:'TechNova Pvt Ltd', industry:'Technology', status:'Active', projects:5, revenue:'₹12.4L', color:'av1' },
+  { name:'DataSynth Solutions', industry:'Data & Analytics', status:'Active', projects:3, revenue:'₹8.7L', color:'av2' },
+  { name:'CloudBridge Inc', industry:'Cloud Services', status:'Active', projects:4, revenue:'₹15.2L', color:'av3' },
+  { name:'Orion Corp', industry:'Manufacturing', status:'Inactive', projects:1, revenue:'₹3.1L', color:'av4' },
+  { name:'Nexus Digital', industry:'Digital Marketing', status:'Prospect', projects:0, revenue:'₹0', color:'av5' },
+  { name:'FinCore Analytics', industry:'Finance', status:'Active', projects:2, revenue:'₹6.9L', color:'av6' },
+];
+
+const projects = [
+  { name:'Apollo UI Redesign', client:'TechNova', progress:85, deadline:'Nov 15', status:'At Risk', team:['av1','av2','av3'] },
+  { name:'Data Pipeline v2', client:'DataSynth', progress:62, deadline:'Dec 5', status:'On Track', team:['av5','av6'] },
+  { name:'CloudBridge API', client:'CloudBridge', progress:40, deadline:'Jan 10', status:'On Track', team:['av4','av7','av8'] },
+  { name:'Orion ERP Module', client:'Orion Corp', progress:15, deadline:'Oct 30', status:'Delayed', team:['av1','av3'] },
+  { name:'FinCore Dashboard', client:'FinCore', progress:90, deadline:'Nov 20', status:'On Track', team:['av2','av5','av6'] },
+  { name:'Nexus Brand Portal', client:'Nexus Digital', progress:5, deadline:'Feb 28', status:'On Track', team:['av7','av8'] },
+];
+
+const kanbanData = {
+  'Backlog': [
+    { title:'Setup CI/CD pipeline', tag:'DevOps', tagColor:'#3B82F6' },
+    { title:'Design onboarding flow', tag:'Design', tagColor:'#EC4899' },
+  ],
+  'In Progress': [
+    { title:'Apollo dashboard UI', tag:'Frontend', tagColor:'#6C63FF' },
+    { title:'API integration tests', tag:'QA', tagColor:'#22C55E' },
+    { title:'Client portal redesign', tag:'Design', tagColor:'#EC4899' },
+  ],
+  'Review': [
+    { title:'Database optimisation', tag:'Backend', tagColor:'#F59E0B' },
+    { title:'Security audit report', tag:'DevOps', tagColor:'#3B82F6' },
+  ],
+  'Done': [
+    { title:'User auth module', tag:'Backend', tagColor:'#F59E0B' },
+    { title:'Sprint 13 retro', tag:'Management', tagColor:'#8B5CF6' },
+  ]
+};
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let currentPage = 1;
+const PER_PAGE = 5;
+let filteredEmps = [...employees];
+let sortKey = '', sortDir = 1;
+let sidebarCollapsed = false;
+let currentTheme = localStorage.getItem('nx_theme') || 'light';
+let dragCard = null, dragCol = null;
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  applyTheme(currentTheme, false);
+  initSessionStorage();
+  initGeolocation();
+  initNotificationStatus();
+  renderDashEmpTable();
+  renderEmpTable();
+  renderClients();
+  renderProjects();
+  renderKanban();
+  initCharts();
+  updateAPIPanel();
+  document.addEventListener('click', handleOutsideClick);
+});
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function navigate(page, linkEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item a').forEach(a => a.classList.remove('active'));
+  if (linkEl) linkEl.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item a').forEach(a => {
+      if (a.getAttribute('onclick') && a.getAttribute('onclick').includes("'"+page+"'")) a.classList.add('active');
+    });
+  }
+  sessionStorage.setItem('nx_tab', page);
+  updateAPIPanel();
+  if (window.innerWidth <= 900) closeMobileSidebar();
+  if (page === 'meetings') setTimeout(initMeetingChart, 100);
+  if (page === 'location') setTimeout(initMap, 100);
+}
+
+// ═══════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════
+function toggleSidebar() {
+  if (window.innerWidth <= 900) {
+    const sb = document.getElementById('sidebar');
+    const ob = document.getElementById('overlayBg');
+    sb.classList.toggle('mobile-open');
+    ob.classList.toggle('active');
+  } else {
+    sidebarCollapsed = !sidebarCollapsed;
+    document.getElementById('sidebar').classList.toggle('collapsed', sidebarCollapsed);
+    document.getElementById('mainWrap').classList.toggle('collapsed', sidebarCollapsed);
+    localStorage.setItem('nx_sidebar', sidebarCollapsed ? '1' : '0');
+    document.getElementById('sidebarToggleCheck').checked = sidebarCollapsed;
+  }
+}
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('overlayBg').classList.remove('active');
+}
+
+// ═══════════════════════════════════════
+// DROPDOWN
+// ═══════════════════════════════════════
+function toggleDropdown(id) {
+  document.querySelectorAll('.dropdown-menu').forEach(m => { if (m.id !== id) m.classList.remove('open'); });
+  document.getElementById(id).classList.toggle('open');
+}
+function closeDropdown(id) { document.getElementById(id).classList.remove('open'); }
+function handleOutsideClick(e) {
+  if (!e.target.closest('.user-dropdown-wrap')) closeDropdown('userMenu');
+}
+
+// ═══════════════════════════════════════
+// THEME (LocalStorage)
+// ═══════════════════════════════════════
+function setTheme(t) {
+  currentTheme = t;
+  applyTheme(t, true);
+}
+function applyTheme(t, save) {
+  document.documentElement.setAttribute('data-theme', t);
+  if (save) localStorage.setItem('nx_theme', t);
+  document.getElementById('themeLight') && document.getElementById('themeLight').classList.toggle('active', t === 'light');
+  document.getElementById('themeDark') && document.getElementById('themeDark').classList.toggle('active', t === 'dark');
+  updateAPIPanel();
+}
+
+// ═══════════════════════════════════════
+// SESSION STORAGE
+// ═══════════════════════════════════════
+function initSessionStorage() {
+  if (!sessionStorage.getItem('nx_session')) {
+    sessionStorage.setItem('nx_session', JSON.stringify({ user:'RAGHURAM', loginTime: new Date().toISOString() }));
+  }
+  const tab = sessionStorage.getItem('nx_tab');
+  if (tab) navigate(tab, null);
+}
+
+// ═══════════════════════════════════════
+// API PANEL UPDATE
+// ═══════════════════════════════════════
+function updateAPIPanel() {
+  const lsEl = document.getElementById('apiLS');
+  if (lsEl) lsEl.textContent = localStorage.getItem('nx_theme') || 'light';
+  const ssEl = document.getElementById('apiSS');
+  if (ssEl) {
+    try { const s = JSON.parse(sessionStorage.getItem('nx_session')); ssEl.textContent = s ? 'Session: ' + s.user : 'Active'; } catch(e) { ssEl.textContent = 'Active'; }
+  }
+}
+
+// ═══════════════════════════════════════
+// GEOLOCATION
+// ═══════════════════════════════════════
+function initGeolocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude.toFixed(4);
+      const lon = pos.coords.longitude.toFixed(4);
+      const acc = Math.round(pos.coords.accuracy);
+      document.getElementById('locationText').textContent = lat + '°N, ' + lon + '°E';
+      const apiGeo = document.getElementById('apiGeo');
+      if (apiGeo) apiGeo.textContent = lat + '°N, ' + lon + '°E';
+      localStorage.setItem('nx_location', JSON.stringify({ lat, lon }));
+      updateGeoPanel(lat, lon, acc + 'm');
+    }, () => {
+      document.getElementById('locationText').textContent = 'Hyderabad, Telangana';
+      const apiGeo = document.getElementById('apiGeo');
+      if (apiGeo) apiGeo.textContent = 'Hyderabad, TG (default)';
+      updateGeoPanel('17.3850', '78.4867', 'Default');
+    });
+  } else {
+    document.getElementById('locationText').textContent = 'Not supported';
+    updateGeoPanel('17.3850', '78.4867', 'N/A');
+  }
+}
+
+function updateGeoPanel(lat, lon, acc) {
+  const el = id => document.getElementById(id);
+  if (el('geoLat')) el('geoLat').textContent = lat + '°N';
+  if (el('geoLon')) el('geoLon').textContent = lon + '°E';
+  if (el('geoAcc')) el('geoAcc').textContent = acc;
+  if (el('geoTime')) el('geoTime').textContent = new Date().toLocaleTimeString();
+}
+
+function detectMyLocation() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported', 'fas fa-exclamation'); return; }
+  showToast('Detecting your location...', 'fas fa-location-arrow');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(4);
+    const lon = pos.coords.longitude.toFixed(4);
+    const acc = Math.round(pos.coords.accuracy);
+    document.getElementById('locationText').textContent = lat + '°N, ' + lon + '°E';
+    updateGeoPanel(lat, lon, acc + 'm');
+    localStorage.setItem('nx_location', JSON.stringify({ lat, lon }));
+    if (hydLeafletMap) {
+      hydLeafletMap.setView([parseFloat(lat), parseFloat(lon)], 14);
+      if (myLocMarker) hydLeafletMap.removeLayer(myLocMarker);
+      myLocMarker = L.circleMarker([parseFloat(lat), parseFloat(lon)], {
+        radius: 10, fillColor: '#6C63FF', color: '#fff', weight: 3, fillOpacity: 0.9
+      }).addTo(hydLeafletMap).bindPopup('<div class="map-popup-title">📍 Your Location</div><div class="map-popup-desc">' + lat + '°N, ' + lon + '°E</div>').openPopup();
+    }
+    showToast('Location detected: ' + lat + '°N, ' + lon + '°E', 'fas fa-map-marker-alt');
+  }, () => {
+    showToast('Could not detect location. Using Hyderabad default.', 'fas fa-exclamation-triangle');
+  });
+}
+
+// ═══════════════════════════════════════
+// CLIPBOARD API
+// ═══════════════════════════════════════
+function copyReferral() {
+  const code = document.getElementById('refCode').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => showToast('Referral code copied: ' + code, 'fas fa-copy'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Copied: ' + code, 'fas fa-copy');
+  }
+}
+function copyEmpId(id) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(id).then(() => showToast('Copied: ' + id, 'fas fa-copy'));
+  } else {
+    showToast('Copied: ' + id, 'fas fa-copy');
+  }
+}
+
+// ═══════════════════════════════════════
+// NOTIFICATION API
+// ═══════════════════════════════════════
+function initNotificationStatus() {
+  const el = document.getElementById('notifStatus');
+  const apiEl = document.getElementById('apiNotif');
+  if (!('Notification' in window)) {
+    if (el) el.textContent = 'Not supported';
+    if (apiEl) apiEl.textContent = 'Not supported';
+    return;
+  }
+  if (el) el.textContent = Notification.permission;
+  if (apiEl) apiEl.textContent = Notification.permission;
+}
+function requestNotificationPermission() {
+  if (!('Notification' in window)) { showToast('Notifications not supported', 'fas fa-bell-slash'); return; }
+  Notification.requestPermission().then(p => {
+    initNotificationStatus();
+    showToast('Notification permission: ' + p, 'fas fa-bell');
+  });
+}
+function sendTestNotification() {
+  if (!('Notification' in window)) { showToast('Not supported', 'fas fa-bell-slash'); return; }
+  if (Notification.permission === 'granted') {
+    new Notification('Fusion5 Dashboard', {
+      body: '🔔 Project Apollo UI deadline is tomorrow! Take action.',
+      icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%236C63FF%22/></svg>'
+    });
+  } else {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') sendTestNotification();
+      else showToast('Please enable notifications first', 'fas fa-bell');
+    });
+  }
+}
+
+// ═══════════════════════════════════════
+// FULLSCREEN API (Bonus)
+// ═══════════════════════════════════════
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+    document.getElementById('fsIcon').className = 'fas fa-compress';
+  } else {
+    document.exitFullscreen();
+    document.getElementById('fsIcon').className = 'fas fa-expand';
+  }
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let toastTimer;
+function showToast(msg, icon) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.querySelector('i').className = icon || 'fas fa-check-circle';
+  t.style.display = 'flex';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// ═══════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
+
+// ═══════════════════════════════════════
+// EMPLOYEES TABLE
+// ═══════════════════════════════════════
+function renderDashEmpTable() {
+  const tb = document.getElementById('dashEmpTable');
+  if (!tb) return;
+  tb.innerHTML = employees.slice(0,5).map(e => `
+    <tr>
+      <td><div class="flex-center"><div class="avatar-sm ${e.av}">${e.name.slice(0,2).toUpperCase()}</div><div><div style="font-weight:600;font-size:13px;">${e.name}</div><div style="font-size:11px;color:var(--text-secondary)">${e.id}</div></div></div></td>
+      <td>${e.role}</td>
+      <td>${e.dept}</td>
+      <td><span class="badge ${e.status==='Active'?'badge-success':e.status==='On Leave'?'badge-warning':'badge-gray'}">${e.status}</span></td>
+      <td>${e.projects}</td>
+    </tr>`).join('');
+}
+
+function renderEmpTable() {
+  const tb = document.getElementById('empTableBody');
+  if (!tb) return;
+  const start = (currentPage - 1) * PER_PAGE;
+  const pageData = filteredEmps.slice(start, start + PER_PAGE);
+  tb.innerHTML = pageData.map(e => `
+    <tr>
+      <td><div class="flex-center"><div class="avatar-sm ${e.av}">${e.name.slice(0,2).toUpperCase()}</div><div><div style="font-weight:600;">${e.name}</div><div style="font-size:11px;color:var(--text-secondary)">📧 ${e.name.toLowerCase().split(' ')[0]}@fusion.io</div></div></div></td>
+      <td>${e.role}</td>
+      <td>${e.dept}</td>
+      <td><span class="badge ${e.status==='Active'?'badge-success':e.status==='On Leave'?'badge-warning':'badge-gray'}">${e.status}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="copyEmpId('${e.id}')" title="Copy ID" aria-label="Copy employee ID ${e.id}">
+          <i class="fas fa-copy"></i> ${e.id}
+        </button>
+      </td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="showToast('Editing ${e.name}','fas fa-edit')" aria-label="Edit ${e.name}"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-sm" style="background:var(--danger);color:#fff;" onclick="showToast('${e.name} removed','fas fa-trash')" aria-label="Delete ${e.name}"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`).join('');
+  renderPagination();
+  document.getElementById('empPageInfo').textContent = `Showing ${start+1}–${Math.min(start+PER_PAGE,filteredEmps.length)} of ${filteredEmps.length}`;
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredEmps.length / PER_PAGE);
+  const pg = document.getElementById('empPagination');
+  if (!pg) return;
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''} aria-label="Previous page"><i class="fas fa-chevron-left"></i></button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})" aria-label="Page ${i}">${i}</button>`;
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''} aria-label="Next page"><i class="fas fa-chevron-right"></i></button>`;
+  pg.innerHTML = html;
+}
+
+function goPage(n) {
+  const total = Math.ceil(filteredEmps.length / PER_PAGE);
+  if (n < 1 || n > total) return;
+  currentPage = n;
+  renderEmpTable();
+}
+
+function filterEmployees() {
+  const s = document.getElementById('empSearch').value.toLowerCase();
+  const r = document.getElementById('roleFilter').value;
+  const d = document.getElementById('deptFilter').value;
+  filteredEmps = employees.filter(e =>
+    (e.name.toLowerCase().includes(s) || e.id.toLowerCase().includes(s) || e.role.toLowerCase().includes(s)) &&
+    (!r || e.role === r) && (!d || e.dept === d)
+  );
+  if (sortKey) filteredEmps.sort((a,b) => (a[sortKey] > b[sortKey] ? sortDir : -sortDir));
+  currentPage = 1;
+  renderEmpTable();
+}
+
+function clearFilters() {
+  document.getElementById('empSearch').value = '';
+  document.getElementById('roleFilter').value = '';
+  document.getElementById('deptFilter').value = '';
+  filteredEmps = [...employees];
+  currentPage = 1;
+  renderEmpTable();
+}
+
+function sortTable(key) {
+  if (sortKey === key) sortDir = -sortDir;
+  else { sortKey = key; sortDir = 1; }
+  filteredEmps.sort((a,b) => (a[key] > b[key] ? sortDir : -sortDir));
+  renderEmpTable();
+}
+
+function addEmployee() {
+  const name = document.getElementById('newEmpName').value.trim();
+  if (!name) { showToast('Please enter employee name', 'fas fa-exclamation'); return; }
+  const emp = {
+    id: 'EMP' + String(employees.length + 1).padStart(3,'0'),
+    name, role: document.getElementById('newEmpRole').value,
+    dept: document.getElementById('newEmpDept').value,
+    status: 'Active', projects: 0,
+    av: ['av1','av2','av3','av4','av5','av6','av7','av8'][employees.length % 8]
+  };
+  employees.unshift(emp);
+  filteredEmps = [...employees];
+  renderEmpTable();
+  renderDashEmpTable();
+  closeModal('addEmpModal');
+  showToast(name + ' added successfully!', 'fas fa-user-plus');
+  document.getElementById('newEmpName').value = '';
+}
+
+// ═══════════════════════════════════════
+// CLIENTS
+// ═══════════════════════════════════════
+function renderClients() {
+  const grid = document.getElementById('clientGrid');
+  if (!grid) return;
+  grid.innerHTML = clients.map(c => `
+    <div class="client-card">
+      <div class="client-card-top">
+        <div class="client-logo ${c.color}">${c.name.slice(0,2).toUpperCase()}</div>
+        <div>
+          <div class="client-name">${c.name}</div>
+          <div class="client-industry">${c.industry}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <span class="badge ${c.status==='Active'?'badge-success':c.status==='Inactive'?'badge-danger':'badge-warning'}">${c.status}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+        <div class="client-stat">Projects: <span>${c.projects}</span></div>
+        <div class="client-stat">Revenue: <span>${c.revenue}</span></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Opening ${c.name} profile','fas fa-building')"><i class="fas fa-eye"></i> View</button>
+        <button class="btn btn-primary btn-sm" onclick="showToast('Copying ${c.name} link','fas fa-copy')" aria-label="Copy client link"><i class="fas fa-link"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function filterClients() {
+  const s = document.getElementById('clientSearch').value.toLowerCase();
+  const st = document.getElementById('clientStatusFilter').value;
+  const filtered = clients.filter(c => c.name.toLowerCase().includes(s) && (!st || c.status === st));
+  const grid = document.getElementById('clientGrid');
+  if (!grid) return;
+  grid.innerHTML = filtered.map(c => `
+    <div class="client-card">
+      <div class="client-card-top">
+        <div class="client-logo ${c.color}">${c.name.slice(0,2).toUpperCase()}</div>
+        <div><div class="client-name">${c.name}</div><div class="client-industry">${c.industry}</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <span class="badge ${c.status==='Active'?'badge-success':c.status==='Inactive'?'badge-danger':'badge-warning'}">${c.status}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+        <div class="client-stat">Projects: <span>${c.projects}</span></div>
+        <div class="client-stat">Revenue: <span>${c.revenue}</span></div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%" onclick="showToast('${c.name} details','fas fa-building')"><i class="fas fa-eye"></i> View Profile</button>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// PROJECTS
+// ═══════════════════════════════════════
+function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  if (!grid) return;
+  grid.innerHTML = projects.map(p => {
+    const sc = p.status === 'On Track' ? 'badge-success' : p.status === 'At Risk' ? 'badge-warning' : 'badge-danger';
+    const pc = p.progress > 70 ? 'prog-green' : p.progress > 40 ? 'prog-purple' : 'prog-orange';
+    return `<div class="project-card">
+      <div class="project-card-header">
+        <div><div class="project-name">${p.name}</div><div class="project-client">${p.client}</div></div>
+        <span class="badge ${sc}">${p.status}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${pc}" style="width:${p.progress}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px;margin-bottom:14px;">
+        <span style="color:var(--text-secondary)">Progress</span><span style="font-weight:700">${p.progress}%</span>
+      </div>
+      <div class="project-meta">
+        <div class="project-meta-item"><div class="project-meta-label">Deadline</div><div class="project-meta-value">${p.deadline}</div></div>
+        <div class="project-meta-item"><div class="project-meta-label">Team</div><div class="project-meta-value">${p.team.length} members</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+        <div class="project-team">${p.team.map(a=>`<div class="avatar-sm ${a}">${a.slice(-1)}</div>`).join('')}</div>
+        <button class="btn btn-outline btn-sm" onclick="showToast('Opening ${p.name}','fas fa-briefcase')"><i class="fas fa-external-link-alt"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// KANBAN (Drag & Drop API)
+// ═══════════════════════════════════════
+function renderKanban() {
+  const board = document.getElementById('kanbanBoard');
+  if (!board) return;
+  board.innerHTML = Object.keys(kanbanData).map(col => {
+    const cards = kanbanData[col];
+    return `<div class="kanban-col">
+      <div class="kanban-col-header">
+        <span>${col}</span><span class="kanban-col-count">${cards.length}</span>
+      </div>
+      <div class="kanban-drop-zone" data-col="${col}"
+        ondragover="dragOver(event)"
+        ondragleave="dragLeave(event)"
+        ondrop="drop(event,'${col}')">
+        ${cards.map((c,i) => `
+          <div class="kanban-card" draggable="true" data-idx="${i}" data-col="${col}"
+            ondragstart="dragStart(event,'${col}',${i})"
+            ondragend="dragEnd(event)"
+            role="listitem" aria-label="${c.title}">
+            <span class="kanban-card-tag" style="background:${c.tagColor}22;color:${c.tagColor}">${c.tag}</span>
+            <div class="kanban-card-title">${c.title}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function dragStart(e, col, idx) {
+  dragCol = col; dragCard = idx;
+  e.dataTransfer.effectAllowed = 'move';
+  e.currentTarget.classList.add('dragging');
+}
+function dragEnd(e) { e.currentTarget.classList.remove('dragging'); }
+function dragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function dragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function drop(e, targetCol) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragCol === null) return;
+  const card = kanbanData[dragCol].splice(dragCard, 1)[0];
+  kanbanData[targetCol].push(card);
+  dragCol = null; dragCard = null;
+  renderKanban();
+  showToast('Card moved to ' + targetCol, 'fas fa-columns');
+}
+
+// ═══════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════
+let revChart, projChart, meetChart;
+
+function initCharts() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  const textColor = isDark ? '#94A3B8' : '#6B7280';
+
+  // Revenue Chart
+  const rc = document.getElementById('revenueChart');
+  if (rc) {
+    if (revChart) revChart.destroy();
+    revChart = new Chart(rc, {
+      type: 'bar',
+      data: {
+        labels: ['May','Jun','Jul','Aug','Sep','Oct','Nov'],
+        datasets: [{
+          label: 'Revenue (₹L)',
+          data: [28, 35, 31, 42, 38, 48, 44],
+          backgroundColor: 'rgba(108,99,255,0.8)',
+          borderRadius: 6,
+        }, {
+          label: 'Target (₹L)',
+          data: [30, 33, 35, 40, 42, 45, 50],
+          type: 'line',
+          borderColor: '#FF6584',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          pointRadius: 3,
+          tension: 0.4,
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 12 } } } }, scales: { x: { grid: { color: gridColor }, ticks: { color: textColor } }, y: { grid: { color: gridColor }, ticks: { color: textColor } } } }
+    });
+  }
+
+  // Project Status Doughnut
+  const pc = document.getElementById('projectChart');
+  if (pc) {
+    if (projChart) projChart.destroy();
+    projChart = new Chart(pc, {
+      type: 'doughnut',
+      data: {
+        labels: ['On Track','At Risk','Delayed','Completed'],
+        datasets: [{ data: [18, 8, 6, 47], backgroundColor: ['#22C55E','#F59E0B','#EF4444','#6C63FF'], borderWidth: 0, hoverOffset: 8 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 12 }, padding: 12 } } }, cutout: '65%' }
+    });
+  }
+}
+
+function initMeetingChart() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const textColor = isDark ? '#94A3B8' : '#6B7280';
+  const mc = document.getElementById('meetingChart');
+  if (mc) {
+    if (meetChart) meetChart.destroy();
+    meetChart = new Chart(mc, {
+      type: 'pie',
+      data: {
+        labels: ['Client Calls','Team Standups','Sprint Reviews','Kickoffs'],
+        datasets: [{ data: [12, 30, 8, 4], backgroundColor: ['#6C63FF','#3B82F6','#22C55E','#F59E0B'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 12 }, padding: 10 } } } }
+    });
+  }
+}
+
+function updateChart(type) {
+  if (!revChart) return;
+  if (type === 'quarterly') {
+    revChart.data.labels = ['Q1','Q2','Q3','Q4'];
+    revChart.data.datasets[0].data = [94, 110, 120, 148];
+    revChart.data.datasets[1].data = [100, 110, 125, 150];
+  } else {
+    revChart.data.labels = ['May','Jun','Jul','Aug','Sep','Oct','Nov'];
+    revChart.data.datasets[0].data = [28, 35, 31, 42, 38, 48, 44];
+    revChart.data.datasets[1].data = [30, 33, 35, 40, 42, 45, 50];
+  }
+  revChart.update();
+  showToast('Chart updated: ' + type, 'fas fa-chart-bar');
+}
+
+// ═══════════════════════════════════════
+// GLOBAL SEARCH
+// ═══════════════════════════════════════
+function globalSearchFn(q) {
+  if (!q) return;
+  const lower = q.toLowerCase();
+  const match = employees.find(e => e.name.toLowerCase().includes(lower));
+  if (match) {
+    document.getElementById('empSearch').value = q;
+    filterEmployees();
+  }
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function showSettingsTab(tab, el) {
+  document.querySelectorAll('[id^="stab-"]').forEach(t => t.style.display = 'none');
+  document.getElementById('stab-' + tab).style.display = 'block';
+  document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function saveProfile() {
+  const name = document.getElementById('fname').value + ' ' + document.getElementById('lname').value;
+  localStorage.setItem('nx_profile', JSON.stringify({ name, email: document.getElementById('email').value }));
+  showToast('Profile saved!', 'fas fa-save');
+}
+
+// ═══════════════════════════════════════
+// LEAFLET MAP — HYDERABAD, TELANGANA
+// ═══════════════════════════════════════
+let hydLeafletMap = null;
+let myLocMarker = null;
+
+const hydLandmarks = [
+  { lat: 17.3850, lon: 78.4867, name: 'Fusion5 HQ', desc: 'Our main office — Hyderabad', rating: '🏢 Head Office', color: '#6C63FF', icon: '🏢' },
+  { lat: 17.3833, lon: 78.4011, name: 'Golconda Fort', desc: 'Historic 800-year-old fort · Ibrahim Bagh', rating: '⭐ 4.4 · 1.4L reviews', color: '#F59E0B', icon: '🏰' },
+  { lat: 17.3616, lon: 78.4747, name: 'Charminar', desc: 'Iconic 16th-century monument · Old City', rating: '⭐ 4.4 · Open 9:30AM–5:30PM', color: '#EF4444', icon: '🕌' },
+  { lat: 17.3580, lon: 78.4717, name: 'Chowmahalla Palace', desc: "Nizam's royal palace · Khilwat Rd", rating: '⭐ 4.4 · ₹130 entry', color: '#EC4899', icon: '👑' },
+  { lat: 17.3716, lon: 78.4802, name: 'Salar Jung Museum', desc: "World's largest one-man collection", rating: '⭐ 4.4 · 77K reviews', color: '#3B82F6', icon: '🏛️' },
+  { lat: 17.3955, lon: 78.3968, name: 'Qutub Shahi Tombs', desc: '106-acre heritage necropolis', rating: '⭐ 4.4 · Free entry Fridays', color: '#22C55E', icon: '🕍' },
+  { lat: 17.4500, lon: 78.3800, name: 'HITEC City', desc: 'IT & tech hub of Hyderabad', rating: '💻 Major Tech District', color: '#8B5CF6', icon: '💻' },
+  { lat: 17.4399, lon: 78.3489, name: 'Gachibowli', desc: 'Financial District & IT corridor', rating: '🏗️ Business Hub', color: '#14B8A6', icon: '🏗️' },
+];
+
+function initMap() {
+  if (hydLeafletMap) {
+    hydLeafletMap.invalidateSize();
+    return;
+  }
+  if (!document.getElementById('hydMap')) return;
+  if (typeof L === 'undefined') { setTimeout(initMap, 300); return; }
+
+  hydLeafletMap = L.map('hydMap', { zoomControl: true, scrollWheelZoom: true })
+    .setView([17.3850, 78.4867], 12);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(hydLeafletMap);
+
+  hydLandmarks.forEach((lm, i) => {
+    const isHQ = i === 0;
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        background:${lm.color};color:#fff;border-radius:${isHQ?'10px':'50%'};
+        width:${isHQ?'auto':'36px'};height:${isHQ?'auto':'36px'};
+        padding:${isHQ?'6px 10px':'0'};
+        display:flex;align-items:center;justify-content:center;
+        font-size:${isHQ?'13px':'18px'};font-weight:700;
+        box-shadow:0 4px 12px rgba(0,0,0,0.25);
+        border:3px solid #fff;
+        white-space:nowrap;
+        cursor:pointer;
+      ">${isHQ?'🏢 Fusion5 HQ':lm.icon}</div>`,
+      iconAnchor: isHQ ? [60, 20] : [18, 18],
+      popupAnchor: [0, -20]
+    });
+
+    L.marker([lm.lat, lm.lon], { icon })
+      .addTo(hydLeafletMap)
+      .bindPopup(`
+        <div class="map-popup-title">${lm.icon} ${lm.name}</div>
+        <div class="map-popup-desc">${lm.desc}</div>
+        <div class="map-popup-rating">${lm.rating}</div>
+      `);
+  });
+
+  // Telangana state boundary highlight circle
+  L.circle([17.3850, 78.4867], {
+    radius: 8000, color: '#6C63FF', fillColor: '#6C63FF',
+    fillOpacity: 0.05, weight: 1.5, dashArray: '5,5'
+  }).addTo(hydLeafletMap).bindPopup('<div class="map-popup-title">🏙️ Hyderabad City Area</div><div class="map-popup-desc">Telangana, India</div>');
+
+  setTimeout(() => hydLeafletMap.invalidateSize(), 200);
+}
+
+function recenterMap() {
+  if (hydLeafletMap) {
+    hydLeafletMap.setView([17.3850, 78.4867], 12);
+    showToast('Map recentered to Hyderabad', 'fas fa-crosshairs');
+  }
+}
+</script>
+</body>
+</html>
